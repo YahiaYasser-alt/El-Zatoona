@@ -577,7 +577,7 @@ def start_server(port: int = 8000):
         except Exception:
             pass
         ngrok.set_auth_token(NGROK_TOKEN)
-        public_url = ngrok.connect(port, bind_tls=True).public_url
+        public_url = ngrok.connect(port).public_url
         print("=" * 65)
         print(f"PUBLIC BASE URL : {public_url}")
         print(f"HEALTH CHECK    : {public_url}/health")
