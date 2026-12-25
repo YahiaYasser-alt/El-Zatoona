@@ -490,7 +490,7 @@
     adapterLoaded: false,
     connStatus: "preview", // preview | live | err
     mood: "Strict",
-    compare: true,
+    compare: false,
     activeCourse: "ALL", // "ALL" | "EMB" | "SDP" | "DIP" | "SPM" | "DAA"
     demoIdx: 0,
     files: [],
@@ -802,7 +802,12 @@
     }
 
     $("#askBtn").disabled = true;
-    $("#askBtn .btn-label").textContent = "Thinking...";
+    let askSecs = 0;
+    $("#askBtn .btn-label").textContent = "Thinking... 0s";
+    const askTimer = setInterval(() => {
+      askSecs += 1;
+      $("#askBtn .btn-label").textContent = `Thinking... ${askSecs}s`;
+    }, 1000);
     try {
       let res;
       try {
@@ -832,6 +837,7 @@
     } catch (err) {
       toast(`Could not load question: ${err.message}`);
     } finally {
+      clearInterval(askTimer);
       $("#askBtn").disabled = false;
       $("#askBtn .btn-label").textContent = "New question";
     }
@@ -1110,7 +1116,13 @@
 
     $("#submitBtn").disabled = true;
     $("#submitSpinner").classList.remove("hidden");
-    $("#submitLabel").textContent = "Grading...";
+    let phaseLabel = state.compare ? "Grading 1/2 base" : "Grading";
+    let evalSecs = 0;
+    $("#submitLabel").textContent = `${phaseLabel}...`;
+    const evalTimer = setInterval(() => {
+      evalSecs += 1;
+      $("#submitLabel").textContent = `${phaseLabel}... ${evalSecs}s`;
+    }, 1000);
 
     try {
       if (state.mode === "preview") {
@@ -1150,7 +1162,7 @@
         }
       } else {
         if (state.compare) {
-          $("#submitLabel").textContent = "Grading (1/2 base)...";
+          phaseLabel = "Grading 1/2 base";
           const resBase = await callBackend("/evaluate", "POST", {
             session_id: state.sessionId,
             difficulty: state.mood,
@@ -1159,7 +1171,7 @@
             context: state.currentQ.context || "",
             use_trained_ta: false,
           });
-          $("#submitLabel").textContent = "Grading (2/2 TA)...";
+          phaseLabel = "Grading 2/2 TA";
           const resTrained = await callBackend("/evaluate", "POST", {
             session_id: state.sessionId,
             difficulty: state.mood,
@@ -1217,6 +1229,7 @@
     } catch (err) {
       toast(`Evaluation failed: ${err.message}`);
     } finally {
+      clearInterval(evalTimer);
       $("#submitBtn").disabled = false;
       $("#submitSpinner").classList.add("hidden");
       $("#submitLabel").textContent = "Submit answer";

@@ -482,7 +482,7 @@ def evaluate(req: EvaluateRequest, authorization: str = Header(None)):
             {"role": "user", "content": user_prompt},
         ],
         use_trained_ta=req.use_trained_ta,
-        max_new_tokens=320,
+        max_new_tokens=220,
         temperature=0.0,
     )
     parsed = parse_eval_safely(raw_reply)
@@ -576,7 +576,10 @@ def start_server(port: int = 8000):
             ngrok.kill()
         except Exception:
             pass
-        ngrok.set_auth_token(NGROK_TOKEN)
+        try:
+            ngrok.set_auth_token(NGROK_TOKEN)
+        except Exception:
+            pass
         public_url = ngrok.connect(port).public_url
         print("=" * 65)
         print(f"PUBLIC BASE URL : {public_url}")
