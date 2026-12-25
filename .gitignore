@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+outputs/
+ta_lora_adapter/
+*.zip
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml
+app/.streamlit/secrets.toml
