@@ -9,7 +9,7 @@
 | Full Name        | Yahia Yasser Fathy                                                 |
 | Project Name     | El Zatoona — AI Oral-Defense Simulator                             |
 | GitHub Username  | [@YahiaYasser-alt](https://github.com/YahiaYasser-alt)             |
-| Challenge Batch  | Nov–Dec 2026 *(template originally listed June–July 2026)*         |
+| Challenge Batch  | Nov–Dec 2026                                                       |
 | Training Program | Large Language Models (LLMs) Program                               |
 | Organization     | [**Edrak for Ai**](https://edrak4ai.com/en)                        |
 
@@ -73,15 +73,15 @@ pip install -r app/requirements.txt
 streamlit run app/app.py
 ```
 
-### 3. Train the Custom TA Adapter on Kaggle (Day 2)
+### 3. Train the Custom TA Adapter on Kaggle
 1. Upload `data/ta_train.jsonl` (144 examples) and `data/ta_eval.jsonl` (8 held-out examples) as a Kaggle Dataset.
 2. Import `notebooks/day2_train_ta_unsloth.ipynb` on Kaggle with **Accelerator: GPU T4 x2** (or T4) and **Internet: ON**.
 3. Attach the dataset via **+ Add Input** and run all cells (~15–20 minutes).
 4. Save the notebook output (`ta_lora_adapter/` + `comparison_report.json`).
 
-### 4. Launch the Kaggle Backend Server (Day 3)
+### 4. Launch the Kaggle Backend Server
 1. Import `kaggle_server/kaggle_backend_server.ipynb` on Kaggle (**GPU T4**, **Internet: ON**).
-2. Attach your Day 2 output via **+ Add Input** so `ta_lora_adapter/` is auto-detected.
+2. Attach your trained notebook output via **+ Add Input** so `ta_lora_adapter/` is auto-detected.
 3. Paste your free ngrok authtoken in Cell 2 (`https://dashboard.ngrok.com/get-started/your-authtoken`).
 4. Run all cells and copy the printed `PUBLIC BASE URL` and `API KEY`.
 
@@ -122,10 +122,10 @@ Measured directly on Kaggle GPU T4 using `notebooks/day2_train_ta_unsloth.ipynb`
 
 Fine-tuning on just 144 course-specific examples cut grading error on unseen oral-defense questions by **more than 3×** (`3.62 → 1.12` points out of 10) while keeping **100%** strict JSON schema compliance.
 
-### Project Verification (Local)
-* `144` balanced training examples + `8` held-out unseen test examples across all 5 courses (scores `0–10`, including `11` pure `0/10` no-answer examples).
-* `10/10` automated checks passing (Python syntax, notebook AST & Day 3 sync, `raw_decode` JSON parser edge cases, PDF extraction, path-traversal protection `403`, cache headers, and proxy `400`/`504` handling).
-* Live browser verification passing across all 4 tabs, dark/light mode, connection modal, and `0/10` / `10/10` / partial-contrast grading with `0` console errors.
+### Live Multi-Course Testing (Kaggle T4)
+* Indexed all 5 anonymized course docs together (`data/course_projects/`, `48` chunks total) and confirmed Hybrid RAG retrieves the exact matching file & line numbers.
+* Live SPM check: on a strong AON/AOA + COCOMO II answer, the Base model scored `2/10` (irrelevant topic), while the Fine-Tuned TA scored `8/10` (`Strong`) with accurate feedback; gibberish (`"asdfghjkl 12345 banana"`) scored `0/10` on both.
+* Local checks: `10/10` automated tests passing (Python syntax, notebook AST & sync, `raw_decode` JSON parser edge cases, PDF extraction, path-traversal protection `403`, cache headers, and proxy `400`/`504` handling) and `0` browser console errors.
 
 ---
 
