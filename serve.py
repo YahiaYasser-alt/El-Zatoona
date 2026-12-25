@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = (ROOT / "web").resolve()
 SAMPLE_DOC = ROOT / "data" / "sample_embedded_project.md"
+COURSE_DOCS_DIR = ROOT / "data" / "course_projects"
 PORT = 3000
 
 
@@ -54,6 +55,17 @@ class ElZatoonaHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         clean_path = self.path.split("?", 1)[0]
+
+        if clean_path == "/api/course_files":
+            files = []
+            if COURSE_DOCS_DIR.is_dir():
+                for p in sorted(COURSE_DOCS_DIR.glob("*.md")):
+                    files.append({
+                        "filename": p.name,
+                        "content": p.read_text(encoding="utf-8"),
+                    })
+            self._send_json(200, {"files": files})
+            return
 
         if clean_path == "/api/sample":
             if SAMPLE_DOC.exists():

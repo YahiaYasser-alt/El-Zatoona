@@ -1491,12 +1491,27 @@
     handlePickedFiles(e.dataTransfer.files);
   });
 
-  async function loadEmbeddedSample(silent = false) {
+  async function loadAllCourseDocs(silent = false) {
     try {
-      const res = await fetch("/api/sample");
+      const res = await fetch("/api/course_files");
       const data = await res.json();
-      if (!data.content) return;
-      state.files = [{ filename: data.filename, content: data.content, indexed: true }];
+      if (Array.isArray(data.files) && data.files.length) {
+        state.files = data.files.map((f) => ({
+          filename: f.filename,
+          content: f.content,
+          indexed: state.mode === "preview",
+        }));
+        if (state.mode === "live" && state.baseUrl) await ingestCurrentFiles();
+        updateNavBadges();
+        if (state.activeTab === "files") renderFiles();
+        if (!silent) toast(`Loaded all ${state.files.length} course files`);
+        return;
+      }
+      // Fallback to single sample
+      const sres = await fetch("/api/sample");
+      const sdata = await sres.json();
+      if (!sdata.content) return;
+      state.files = [{ filename: sdata.filename, content: sdata.content, indexed: true }];
       if (state.mode === "live" && state.baseUrl) await ingestCurrentFiles();
       updateNavBadges();
       if (state.activeTab === "files") renderFiles();
@@ -1505,7 +1520,7 @@
       // Fallback silently if opened directly
     }
   }
-  $("#loadSampleBtn").addEventListener("click", () => loadEmbeddedSample(false));
+  $("#loadSampleBtn").addEventListener("click", () => loadAllCourseDocs(false));
 
   // -------------------- Progress Tab --------------------
   function renderProgress() {
@@ -1744,7 +1759,7 @@
   renderCurrentQuestion();
   renderRail();
   renderCheatSheet();
-  loadEmbeddedSample(true);
+  loadAllCourseDocs(true);
   requestAnimationFrame(updateTabIndicator);
   setTimeout(updateTabIndicator, 150);
 })();
