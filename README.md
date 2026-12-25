@@ -104,6 +104,8 @@ streamlit run app/app.py
 
 ![El Zatoona — Practice Studio](docs/practice.png)
 
+![Kaggle T4 Base vs. Trained TA Results](docs/kaggle_comparison.png)
+
 * **Architecture & TA Study Sheet:** [El_Zatoona_Coach_Zatoona.pdf](El_Zatoona_Coach_Zatoona.pdf) (3-page plain-English overview & rapid-fire Q&A)
 * **Pitch Outline:** [PITCH_OUTLINE.md](PITCH_OUTLINE.md)
 * *Live comparison demo screenshot & short backup video will be added after running Day 2 on Kaggle GPU.*
@@ -113,13 +115,16 @@ streamlit run app/app.py
 # 📈 Results
 
 ### Held-Out Evaluation (8 unseen TA questions — `data/ta_eval.jsonl`)
-> Run `notebooks/day2_train_ta_unsloth.ipynb` on Kaggle and plug in the exact numbers from `comparison_report.json` below before submitting.
 
-| Metric                        | Base Model (`Qwen2.5-7B` 4-bit) | Fine-Tuned TA (`+ QLoRA`) |
-| ----------------------------- | ------------------------------- | ------------------------- |
-| Valid JSON %                  | *TBD*                           | *TBD*                     |
-| Exact Schema Compliance %     | *TBD*                           | *TBD*                     |
-| Avg Score Error (lower=better)| *TBD*                           | *TBD*                     |
+Measured directly on Kaggle GPU T4 using `notebooks/day2_train_ta_unsloth.ipynb`:
+
+| Metric                         | Base Model (`Qwen2.5-7B` 4-bit) | Fine-Tuned TA (`+ QLoRA`) | Improvement                |
+| ------------------------------ | ------------------------------- | ------------------------- | -------------------------- |
+| Valid JSON %                   | **100.0%**                      | **100.0%**                | Maintained                 |
+| Exact Schema Compliance %      | **100.0%**                      | **100.0%**                | Maintained                 |
+| Avg Score Error (lower=better) | **3.62 pts**                    | **1.12 pts**              | **-2.50 pts (69.1% lower)**|
+
+Fine-tuning on just 144 course-specific examples cut grading error on unseen oral-defense questions by **more than 3×** (`3.62 → 1.12` points out of 10) while keeping **100%** strict JSON schema compliance.
 
 ### Project Verification (Local)
 * `144` balanced training examples + `8` held-out unseen test examples across all 5 courses (scores `0–10`, including `11` pure `0/10` no-answer examples).

@@ -16,12 +16,12 @@
 - **Session Memory + Strict Pydantic Schema:** Tracks `weak_topics` across turns; returns guaranteed structured feedback.
 - **FastAPI + `ngrok` on Kaggle → Streamlit UI locally** (same pattern as Lab 4).
 
-**Slide 4 — Normal AI vs. Our Trained TA AI (Plug in Your Day 2 Numbers!)**
-- Paste the side-by-side table printed by `day2_train_ta_unsloth.ipynb`:
-  - Valid JSON %: Base `___%` vs. Trained `___%`
-  - Exact Schema %: Base `___%` vs. Trained `___%`
-  - Average Score Error: Base `___ pts` vs. Trained `___ pts`
-- Show one live example using the Streamlit **"Compare Normal vs. Trained AI side-by-side"** checkbox.
+**Slide 4 — Normal AI vs. Our Trained TA AI (Real Kaggle T4 Results)**
+- Tested on 8 **unseen** held-out questions (`data/ta_eval.jsonl`) from `day2_train_ta_unsloth.ipynb`:
+  - Valid JSON %: Base **100.0%** vs. Trained **100.0%**
+  - Exact Schema %: Base **100.0%** vs. Trained **100.0%**
+  - Average Score Error: Base **3.62 pts** vs. Trained **1.12 pts** (**69.1% lower error — >3× more accurate!**)
+- Show one live example using the **"Compare models"** toggle in El Zatoona.
 
 **Slide 5 — Live Demo & What's Next**
 - Live demo flow (60 seconds): Load Embedded demo → Ask TA question → Give a weak answer → Toggle side-by-side → Show El Zatoona cheat sheet.
