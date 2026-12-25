@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>El Zatoona — El Zatoona Coach (TA Oral-Defense Simulator)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 14mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 9.7pt;
+    line-height: 1.42;
+    color: #111111;
+    background: #FFFFFF;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-header {
+    border-bottom: 2px solid #111111;
+    padding-bottom: 7px;
+    margin-bottom: 12px;
+  }
+  .doc-kicker {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #444444;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: 16.5pt;
+    margin: 2px 0 3px 0;
+    color: #111111;
+  }
+  .doc-sub {
+    font-size: 9pt;
+    color: #444444;
+    margin: 0;
+  }
+  h2 {
+    font-size: 11.2pt;
+    margin: 13px 0 6px 0;
+    padding: 3px 7px;
+    background: #F5F5F5;
+    border-left: 3.5px solid #111111;
+    color: #111111;
+  }
+  p {
+    margin: 0 0 6px 0;
+  }
+  .pitch-box {
+    border: 1px solid #111111;
+    background: #FAFAFA;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    font-size: 9.8pt;
+  }
+  .svg-wrap {
+    border: 1px solid #CCCCCC;
+    padding: 8px;
+    margin: 6px 0 10px 0;
+    background: #FFFFFF;
+    text-align: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 10px 0;
+    font-size: 8.7pt;
+    line-height: 1.35;
+  }
+  th, td {
+    border: 1px solid #BBBBBB;
+    padding: 4.5px 6.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #F0F0F0;
+    font-weight: 700;
+    color: #111111;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.4pt;
+    background: #F2F2F2;
+    padding: 1px 3px;
+    border-radius: 2px;
+  }
+  .qa-item {
+    border: 1px solid #CCCCCC;
+    background: #FCFCFC;
+    padding: 5.5px 9px;
+    margin-bottom: 5px;
+    page-break-inside: avoid;
+  }
+  .qa-q {
+    font-weight: 700;
+    font-size: 9.5pt;
+    margin-bottom: 3px;
+    color: #111111;
+  }
+  .qa-a {
+    margin: 0;
+    font-size: 9.1pt;
+    color: #222222;
+  }
+  .qa-tag {
+    display: inline-block;
+    font-size: 7.8pt;
+    font-weight: 700;
+    background: #EFEFEF;
+    border: 1px solid #BBBBBB;
+    padding: 0 5px;
+    margin-right: 5px;
+    color: #111111;
+  }
+  ul.clean {
+    margin: 4px 0 8px 18px;
+    padding: 0;
+  }
+  ul.clean li {
+    margin-bottom: 4px;
+    font-size: 9.2pt;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .footer-note {
+    margin-top: 6px;
+    font-size: 8pt;
+    color: #555555;
+    border-top: 1px solid #CCCCCC;
+    padding-top: 4px;
+    text-align: center;
+  }
+  .badge-note {
+    font-size: 8.6pt;
+    color: #333333;
+    background: #F5F5F5;
+    border: 1px dashed #999999;
+    padding: 5px 8px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-kicker">TIPS Hindawi Internship &bull; Final Project &bull; El Zatoona Cheat Sheet</div>
+  <h1>El Zatoona Coach — TA Oral-Defense Simulator</h1>
+  <p class="doc-sub">Plain-English study sheet for the live judges' discussion &bull; Read in 5–10 minutes &bull; 3 Pages</p>
+</div>
+
+<h2>1. The 30-Second Pitch (&ldquo;What did you build?&rdquo;)</h2>
+<div class="pitch-box">
+  &ldquo;We built an AI TA that helps university students practice for oral project discussions. You upload your actual code or lecture notes, and the app grills you with questions based on <strong>your real files</strong>. When you answer, it grades you strictly out of 10, tells you <strong>what you forgot</strong>, and gives you a better answer to say out loud. It also remembers your weak spots, lets you compare a <strong>normal AI vs. our custom-trained TA AI</strong> side-by-side, and prints a cheat sheet at the end.&rdquo;
+</div>
+
+<h2>2. Big Picture Flow (&ldquo;How everything connects&rdquo;)</h2>
+<p>Same two-machine setup as Lab 4: a simple website on your laptop talks to a free GPU server on Kaggle.</p>
+<div class="svg-wrap">
+  <svg width="100%" height="122" viewBox="0 0 680 122" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#111111"/>
+      </marker>
+    </defs>
+    <!-- Box 1 -->
+    <rect x="8" y="18" width="142" height="84" rx="4" fill="#F5F5F5" stroke="#111111" stroke-width="1.3"/>
+    <text x="79" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">1. Laptop Website</text>
+    <text x="79" y="56" text-anchor="middle" font-size="8.6" fill="#333333">Streamlit (app.py)</text>
+    <text x="79" y="72" text-anchor="middle" font-size="8.2" fill="#333333">Upload code / PDFs</text>
+    <text x="79" y="86" text-anchor="middle" font-size="8.2" fill="#333333">Chat + score cards</text>
+    <!-- Arrow 1 -->
+    <line x1="150" y1="60" x2="184" y2="60" stroke="#111111" stroke-width="1.3" marker-end="url(#arr)"/>
+    <text x="167" y="51" text-anchor="middle" font-size="7.5" fill="#333333">ngrok</text>
+    <!-- Box 2 -->
+    <rect x="188" y="18" width="146" height="84" rx="4" fill="#F5F5F5" stroke="#111111" stroke-width="1.3"/>
+    <text x="261" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">2. Kaggle Web Door</text>
+    <text x="261" y="56" text-anchor="middle" font-size="8.6" fill="#333333">FastAPI + API Key</text>
+    <text x="261" y="72" text-anchor="middle" font-size="8.2" fill="#333333">/ingest  /ask  /evaluate</text>
+    <text x="261" y="86" text-anchor="middle" font-size="8.2" fill="#333333">/zatoona  /health</text>
+    <!-- Arrow 2 -->
+    <line x1="334" y1="60" x2="368" y2="60" stroke="#111111" stroke-width="1.3" marker-end="url(#arr)"/>
+    <!-- Box 3 -->
+    <rect x="372" y="18" width="146" height="84" rx="4" fill="#F5F5F5" stroke="#111111" stroke-width="1.3"/>
+    <text x="445" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">3. Search + Memory</text>
+    <text x="445" y="56" text-anchor="middle" font-size="8.6" fill="#333333">Hybrid RAG + Weak List</text>
+    <text x="445" y="72" text-anchor="middle" font-size="8.2" fill="#333333">Finds matching lines</text>
+    <text x="445" y="86" text-anchor="middle" font-size="8.2" fill="#333333">Tracks missed topics</text>
+    <!-- Arrow 3 -->
+    <line x1="518" y1="60" x2="546" y2="60" stroke="#111111" stroke-width="1.3" marker-end="url(#arr)"/>
+    <!-- Box 4 -->
+    <rect x="550" y="18" width="122" height="84" rx="4" fill="#F5F5F5" stroke="#111111" stroke-width="1.3"/>
+    <text x="611" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">4. Shrunk AI Brain</text>
+    <text x="611" y="56" text-anchor="middle" font-size="8.6" fill="#333333">Qwen2.5-7B (4-bit)</text>
+    <text x="611" y="72" text-anchor="middle" font-size="8.2" fill="#333333">+ tiny TA add-on</text>
+    <text x="611" y="86" text-anchor="middle" font-size="8.2" fill="#333333">(ON/OFF toggle)</text>
+  </svg>
+</div>
+<p style="font-size:8.9pt; color:#333333;"><strong>Live journey in 5 steps:</strong> (1) Upload project files &rarr; (2) Server cuts files into small chunks with line numbers &rarr; (3) TA picks a chunk (or a weak topic you missed before) and asks one tough question &rarr; (4) You answer &rarr; (5) AI returns a strict structured scorecard (score, verdict, what you missed, ready-to-say answer, follow-up question).</p>
+
+<h2>3. System Cheat Sheet (&ldquo;What each part does &amp; why&rdquo;)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%;">Part / File</th>
+      <th style="width:41%;">What It Does (Plain English)</th>
+      <th style="width:35%;">Why We Picked It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Training Sheet</strong><br><code>ta_train.jsonl</code></td>
+      <td>96 practice examples showing how a strict TA grades student answers in clean JSON format.</td>
+      <td>Teaches the AI to be tough and honest instead of giving every vague answer 8/10.</td>
+    </tr>
+    <tr>
+      <td><strong>Custom TA Training</strong><br><code>day2_train_ta_unsloth.ipynb</code></td>
+      <td>Uses <code>Unsloth</code> to train a tiny add-on file (<code>LoRA adapter</code>) on top of <code>Qwen2.5-7B-Instruct</code>.</td>
+      <td>Trains in ~15–20 min on Kaggle's free GPU and needs no Hugging Face approval token.</td>
+    </tr>
+    <tr>
+      <td><strong>4-bit Shrinking</strong><br><code>BitsAndBytesConfig</code></td>
+      <td>Stores AI numbers in smaller 4-bit form instead of big 16-bit numbers.</td>
+      <td>Cuts GPU memory ~3&times; so a 7B model fits comfortably on one free Kaggle T4.</td>
+    </tr>
+    <tr>
+      <td><strong>Hybrid File Search</strong><br><code>HybridRAG</code></td>
+      <td>Searches your files two ways at once: by <strong>meaning</strong> (embeddings) and by <strong>exact words</strong> (BM25).</td>
+      <td>Meaning alone can miss hex codes like <code>0x13</code> or register names like <code>RCGCGPIO</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Weak-Spot Memory</strong><br><code>SESSIONS</code></td>
+      <td>Saves every answered question, score, and any topic where you got 7/10 or less.</td>
+      <td>Lets the TA come back and grill you harder on the exact stuff you keep missing.</td>
+    </tr>
+    <tr>
+      <td><strong>Structured Output</strong><br><code>EvaluationResult</code></td>
+      <td>Checks that every AI grade has 6 exact fields (score, verdict, missed part, better answer, follow-up, topic).</td>
+      <td>Keeps the website score cards clean and stops the app from crashing on weird AI text.</td>
+    </tr>
+    <tr>
+      <td><strong>Laptop Website</strong><br><code>app/app.py</code></td>
+      <td>3-tab Streamlit UI: Live Defense, Weak Spots, and downloadable El Zatoona cheat sheet.</td>
+      <td>Fast to demo, includes a side-by-side <strong>Normal vs. Trained AI</strong> toggle and offline preview.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer-note">El Zatoona Coach &bull; TIPS Hindawi Final Project &bull; Page 1 of 3</div>
+
+<div class="page-break"></div>
+
+<h2>3B. Key Numbers Decoder (&ldquo;Where did this number come from?&rdquo;)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">Number / Setting</th>
+      <th style="width:78%;">Plain-English Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>96</code> / <code>8</code> examples</td>
+      <td>96 TA grading examples used to train the AI, plus 8 <strong>unseen</strong> questions saved only for honest Before vs. After testing.</td>
+    </tr>
+    <tr>
+      <td><code>4-bit</code> (NF4)</td>
+      <td>Shrinks the AI brain roughly 3&times; so it fits on a free Kaggle T4 GPU with only a tiny accuracy trade-off.</td>
+    </tr>
+    <tr>
+      <td><code>r = 16</code>, <code>alpha = 16</code></td>
+      <td>How big and how strong the tiny training &ldquo;sticky notes&rdquo; (LoRA adapter) are. Small enough to train fast, strong enough to learn the TA style.</td>
+    </tr>
+    <tr>
+      <td><code>3</code> epochs</td>
+      <td>The AI reads through our 96-example training sheet 3 times during training — enough to learn the format without memorizing nonsense.</td>
+    </tr>
+    <tr>
+      <td><code>60%</code> / <code>40%</code> search</td>
+      <td>Hybrid search score blend: 60% similar meaning + 40% exact keyword match (great for code names and hex values).</td>
+    </tr>
+    <tr>
+      <td><code>750</code> / <code>120</code> chars</td>
+      <td>Each uploaded file is cut into ~750-character pieces with 120 characters of overlap so no sentence or function gets sliced in half.</td>
+    </tr>
+    <tr>
+      <td><code>&le; 7 / 10</code></td>
+      <td>Any question scored 7 or lower gets added to your <strong>Weak Topics</strong> list so the TA follows up on it later.</td>
+    </tr>
+    <tr>
+      <td><code>Chill / Strict / Final Boss</code></td>
+      <td>Three TA moods passed into the prompt (and represented in the training data) that dial strictness up or down.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4. Rapid-Fire TA Discussion Q&amp;A (&ldquo;Questions the Judges WILL Ask&rdquo;)</h2>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q1</span>Why did you use BOTH fine-tuning and file search (RAG) instead of just one?</div>
+  <p class="qa-a"><strong>Say this:</strong> Fine-tuning teaches <em>how to behave</em> — being a strict TA and outputting clean JSON every time. File search (RAG) supplies <em>your actual project facts</em> at question time with line citations, so the AI doesn't make up code or pin numbers. If a student uploads a brand-new PDF tomorrow, we don't have to retrain anything.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q2</span>Why did you use &ldquo;hybrid&rdquo; search instead of normal vector/meaning search only?</div>
+  <p class="qa-a"><strong>Say this:</strong> Normal meaning search is great for English ideas, but weak on exact code tokens like <code>RCGCGPIO</code> or <code>0x13</code>. Adding exact keyword matching (BM25) at 40% weight makes sure register names and magic numbers are always retrieved accurately.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q3</span>How does your live &ldquo;Normal AI vs. Trained TA AI&rdquo; toggle work without running out of GPU memory?</div>
+  <p class="qa-a"><strong>Say this:</strong> We load the 4-bit base model only <em>once</em> on Kaggle's GPU, with our tiny LoRA add-on attached on top. When you flip the toggle OFF, the server temporarily turns off the adapter layer (<code>disable_adapter()</code>) for that single call — zero extra VRAM needed.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q4</span>Why did you train a custom add-on (LoRA/QLoRA) instead of retraining the whole model?</div>
+  <p class="qa-a"><strong>Say this:</strong> Retraining all 7 billion numbers takes huge GPUs and thousands of examples. With QLoRA via Unsloth, we freeze the base model and train only a tiny adapter layer on top — so it finishes in ~15–20 minutes on Kaggle's free T4 while keeping the model's existing coding knowledge.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q5</span>What happens if the AI forgets to reply in valid JSON and breaks the website?</div>
+  <p class="qa-a"><strong>Say this:</strong> Our backend runs a safety parser (<code>parse_eval_safely</code>) that extracts the JSON object even if the model wraps it in markdown fences, clamps the score between 0 and 10, and fills safe fallback fields using Pydantic validation. So the Streamlit UI never crashes.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q6</span>Why is Kaggle + <code>ngrok</code> okay here, and what would you change for real users?</div>
+  <p class="qa-a"><strong>Say this:</strong> Just like Lab 4, Kaggle + <code>ngrok</code> is a free demo setup to simulate a remote GPU server — if the notebook closes, the link stops working. For production, we'd host the FastAPI backend on an always-on cloud GPU server with proper HTTPS and user accounts.</p>
+</div>
+
+<div class="footer-note">El Zatoona Coach &bull; TIPS Hindawi Final Project &bull; Page 2 of 3</div>
+
+<div class="page-break"></div>
+
+<h2>4B. More Likely TA Questions</h2>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q7</span>Why did you pick the CSE411s Embedded Systems project as your built-in demo?</div>
+  <p class="qa-a"><strong>Say this:</strong> Embedded TAs are famous for grilling students on magic numbers, pin wiring, and voltage safety — like why <code>0x13</code> turns on Ports A/B/E or why the lamp relay is wired in parallel. The app actually works with <em>any</em> uploaded code or PDF, and the Embedded project makes the demo super relatable right away.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q8</span>How does the AI avoid asking the same question twice or ignoring what you're bad at?</div>
+  <p class="qa-a"><strong>Say this:</strong> Each session stores a list of recently asked questions (passed as &ldquo;do NOT repeat&rdquo;) and a <code>weak_topics</code> counter for any score of 7 or below. On alternating turns, the server searches your files specifically for your top weak topic so the TA drills you where you actually need practice.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q9</span>Why did you shrink the model to 4-bit quantization? When would you NOT do that?</div>
+  <p class="qa-a"><strong>Say this:</strong> Shrinking to 4-bit drops GPU memory by about 3&times; so a 7B model fits and runs fast on a free T4 GPU. It causes a tiny accuracy drop, so it's awesome for an educational coach — but I would avoid aggressive quantization in life-critical systems like medical diagnostics.</p>
+</div>
+
+<div class="qa-item">
+  <div class="qa-q"><span class="qa-tag">Q10</span>How do you actually prove your trained TA is better than the normal AI?</div>
+  <p class="qa-a"><strong>Say this:</strong> In Day 2's Kaggle notebook, we held out 8 unseen questions (<code>ta_eval.jsonl</code>) that the model never saw during training. We ran both the base model and our trained model on those exact same 8 questions and measured valid JSON %, exact schema %, and average score error against the rubric.</p>
+</div>
+
+<h2>5. Quick Traps (&ldquo;Don't say X &rarr; Say Y&rdquo;)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:45%;">Don't Say This</th>
+      <th style="width:55%;">Say This Instead</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&ldquo;We trained an AI from scratch.&rdquo;</td>
+      <td>&ldquo;We fine-tuned a tiny LoRA adapter on top of <code>Qwen2.5-7B-Instruct</code> using Unsloth.&rdquo;</td>
+    </tr>
+    <tr>
+      <td>&ldquo;We added 10 autonomous agents to make it fancy.&rdquo;</td>
+      <td>&ldquo;We went deep on what the internship taught: Hybrid RAG, QLoRA fine-tuning, 4-bit quantization, memory, and strict JSON output.&rdquo;</td>
+    </tr>
+    <tr>
+      <td>&ldquo;Our app only works for Embedded Systems.&rdquo;</td>
+      <td>&ldquo;You can upload any code, notes, or PDF slides. Embedded is just the built-in one-click demo.&rdquo;</td>
+    </tr>
+    <tr>
+      <td>&ldquo;The Kaggle link is always online.&rdquo;</td>
+      <td>&ldquo;Kaggle + <code>ngrok</code> simulates a GPU server for the demo; production would use an always-on cloud GPU.&rdquo;</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. Pre-Demo Checklist (5 Minutes Before Presenting)</h2>
+<ul class="clean">
+  <li>&#9744; Run <code>day2_train_ta_unsloth.ipynb</code> on Kaggle and copy the 3 real <strong>Base vs. Trained</strong> numbers into Slide 4 of <code>PITCH_OUTLINE.md</code>.</li>
+  <li>&#9744; Start <code>kaggle_backend_server.ipynb</code> on Kaggle (with Day 2 output attached + <code>ngrok</code> token) and verify <code>/health</code> shows <strong>Trained TA Adapter: Loaded</strong>.</li>
+  <li>&#9744; Run <code>streamlit run app/app.py</code>, paste the <code>ngrok</code> URL, turn <strong>Offline UI Preview Mode OFF</strong>, and click <strong>Test Connection</strong>.</li>
+  <li>&#9744; Keep <strong>Offline UI Preview Mode</strong> (and a short backup screen recording) ready in case Wi-Fi or <code>ngrok</code> drops during the live pitch.</li>
+  <li>&#9744; Be ready to click: <strong>Load Embedded Demo</strong> &rarr; <strong>Ask Next TA Question</strong> &rarr; give a weak answer &rarr; show <strong>Side-by-Side Comparison</strong> &rarr; generate <strong>El Zatoona Cheat Sheet</strong>.</li>
+</ul>
+
+<div class="badge-note">
+  <strong>Bonus Reminder (Before Judging):</strong> The internship's #1 competition rule says make sure <strong>all 4 labs (Labs 1–4)</strong> are submitted on the Google Form. Double-check that before the live session!
+</div>
+
+<div class="footer-note">El Zatoona Coach &bull; TIPS Hindawi Final Project &bull; Page 3 of 3</div>
+
+</body>
+</html>
