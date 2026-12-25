@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Zatoona — Oral Defense Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+  <!-- Subtle ambient atmosphere -->
+  <div class="bg-wash" aria-hidden="true"></div>
+
+  <!-- Sticky frosted top navbar (NO sidebar!) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#practice" data-tab-link="practice" aria-label="El Zatoona home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 7h14L7 17h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">El Zatoona</span>
+          <span class="brand-sub">Oral Defense</span>
+        </span>
+      </a>
+
+      <nav class="tab-nav" id="tabNav" role="tablist" aria-label="Workspace sections">
+        <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="practice">
+          Practice
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="files">
+          Files <span class="tab-count hidden" id="filesCountBadge">0</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="progress">
+          Progress <span class="tab-count hidden" id="progressCountBadge">0</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sheet">
+          Cheat Sheet
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="status-chip" id="openConnBtn" title="Configure Kaggle backend connection">
+          <span class="status-dot preview" id="navStatusDot"></span>
+          <span id="navStatusLabel">Preview</span>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20v-6M6 20V10M18 20V4" />
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ==================== TAB 1: PRACTICE ==================== -->
+    <section class="tab-panel active" id="panel-practice" role="tabpanel">
+      <div class="practice-layout">
+        <!-- Main Stage -->
+        <div class="stage-main">
+          <!-- Compact inline control bar -->
+          <div class="control-bar">
+            <div class="segmented" id="moodControl" role="group" aria-label="Examiner strictness">
+              <button class="seg-btn" data-mood="Chill">Lenient</button>
+              <button class="seg-btn active" data-mood="Strict">Strict</button>
+              <button class="seg-btn" data-mood="Final Boss">Panel</button>
+            </div>
+
+            <label class="chip-toggle" title="Grade your answer with both Base and Fine-Tuned QLoRA models">
+              <input type="checkbox" id="compareToggle" checked />
+              <span class="chip-toggle-box">
+                <span class="chip-check"></span>
+                <span>Compare models</span>
+              </span>
+            </label>
+
+            <div class="topic-wrap">
+              <svg class="icon-sm topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="text" id="topicInput" placeholder="Focus topic" />
+            </div>
+
+            <button class="btn btn-primary" id="askBtn">
+              <span class="btn-label">New question</span>
+              <kbd class="kbd-inline">N</kbd>
+            </button>
+          </div>
+
+          <!-- Active Question Surface -->
+          <div class="card question-card" id="questionCard">
+            <div class="q-top">
+              <div class="q-pills">
+                <span class="q-num" id="qNumBadge">Q01</span>
+                <span class="pill pill-course" id="qCourseBadge">EMB</span>
+                <span class="pill pill-neutral" id="qMoodBadge">Strict</span>
+                <span class="pill pill-amber hidden" id="qWeakTargetBadge"></span>
+                <button class="cite-chip" id="toggleSourceBtn" type="button">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  <span id="qCiteText">CSE411s_Home_Appliances_Control.md:5-7</span>
+                </button>
+              </div>
+            </div>
+
+            <h1 class="q-heading" id="qHeading"></h1>
+
+            <div class="source-drawer" id="sourceDrawer">
+              <div class="source-drawer-head">
+                <span class="mono-label">Retrieved source excerpt</span>
+                <span class="mono-muted" id="sourceLinesMeta"></span>
+              </div>
+              <pre class="code-excerpt" id="qSourceCode"></pre>
+            </div>
+          </div>
+
+          <!-- Answer Composer -->
+          <div class="card composer-card">
+            <div class="composer-head">
+              <label for="answerInput" class="mono-label">Your spoken answer</label>
+              <button class="link-btn" id="fillSampleBtn" type="button">Try weak sample answer</button>
+            </div>
+            <textarea id="answerInput" rows="3" placeholder="Answer like you're sitting across from the TA — include hex masks, formulas, or hardware trade-offs..."></textarea>
+            <div class="composer-foot">
+              <span class="mono-muted" id="wordCount">0 words &middot; Ctrl+Enter to submit</span>
+              <div class="composer-actions">
+                <button class="btn btn-ghost" id="clearAnswerBtn" type="button">Clear</button>
+                <button class="btn btn-primary" id="submitBtn" type="button">
+                  <span class="spinner hidden" id="submitSpinner"></span>
+                  <span id="submitLabel">Submit answer</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluation Results -->
+          <div id="evalSection" class="eval-section hidden">
+            <div class="eval-bar">
+              <span class="section-eyebrow" id="evalSectionTitle">Evaluation</span>
+              <span class="delta-pill hidden" id="evalDeltaPill"></span>
+            </div>
+            <div class="eval-grid" id="evalGrid"></div>
+          </div>
+        </div>
+
+        <!-- Compact Live Session Rail (NOT navigation — pure live telemetry) -->
+        <aside class="stage-rail">
+          <div class="card rail-card">
+            <div class="rail-head">
+              <span class="mono-label">Session pulse</span>
+              <span class="mono-muted" id="railSessionId"></span>
+            </div>
+
+            <div class="rail-score-row">
+              <div class="mini-ring-wrap">
+                <svg class="mini-ring" viewBox="0 0 64 64">
+                  <circle class="ring-track" cx="32" cy="32" r="26" />
+                  <circle class="ring-fill" id="railRingFill" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="mini-ring-val" id="railMeanScore">—</span>
+              </div>
+              <div class="rail-stats">
+                <div><span class="rail-stat-num" id="railAnswered">0</span><span class="rail-stat-lbl">Answered</span></div>
+                <div><span class="rail-stat-num" id="railWeakCount">0</span><span class="rail-stat-lbl">Weak spots</span></div>
+              </div>
+            </div>
+
+            <div class="spark-wrap">
+              <div class="spark-label">
+                <span class="mono-label">Score trajectory</span>
+                <span class="mono-muted" id="sparkHint">Waiting for answers</span>
+              </div>
+              <svg class="spark-svg" id="railSparkline" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <div class="card rail-card">
+            <div class="rail-head">
+              <span class="mono-label">Weak spots</span>
+              <span class="mono-muted">click to drill</span>
+            </div>
+            <div id="railWeakList" class="rail-weak-list">
+              <p class="rail-empty">Topics scored 7/10 or lower appear here automatically.</p>
+            </div>
+          </div>
+
+          <div class="rail-hint-line">
+            <span><kbd>N</kbd> new</span>
+            <span><kbd>Ctrl+&#8629;</kbd> submit</span>
+            <span><kbd>1–4</kbd> tabs</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FILES ==================== -->
+    <section class="tab-panel" id="panel-files" role="tabpanel">
+      <div class="page-intro">
+        <div>
+          <h2 class="page-title">Project files</h2>
+          <p class="page-sub">Upload source code, READMEs, or lecture PDFs. Hybrid search indexes both meaning and exact register/symbol names.</p>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-secondary hidden" id="syncKaggleBtn">Sync to Kaggle</button>
+          <button class="btn btn-secondary" id="loadSampleBtn">Load TM4C123 demo</button>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" multiple accept=".c,.h,.cpp,.py,.java,.md,.txt,.json,.pdf" hidden />
+        <div class="dropzone-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="dropzone-title">Drop project files here, or <button class="link-btn-inline" id="browseFilesBtn" type="button">browse</button></div>
+        <div class="dropzone-sub">Supports <code>.c</code> <code>.h</code> <code>.cpp</code> <code>.py</code> <code>.java</code> <code>.md</code> <code>.txt</code> <code>.pdf</code> &middot; Indexed via Hybrid RAG (MiniLM + BM25)</div>
+      </div>
+
+      <div class="course-presets" id="coursePresets">
+        <span class="mono-label">Course sample bank</span>
+        <div class="preset-pills" id="presetPills">
+          <button class="preset-pill active" data-course="ALL">All 5 courses</button>
+          <button class="preset-pill" data-course="EMB">Embedded (CSE411s)</button>
+          <button class="preset-pill" data-course="SDP">Design Patterns (CSE336s)</button>
+          <button class="preset-pill" data-course="DIP">Image Processing (CSE472s)</button>
+          <button class="preset-pill" data-course="SPM">Project Mgmt (SPM)</button>
+          <button class="preset-pill" data-course="DAA">Algorithms (CSE431s)</button>
+        </div>
+      </div>
+
+      <div class="files-grid" id="filesList"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PROGRESS ==================== -->
+    <section class="tab-panel" id="panel-progress" role="tabpanel">
+      <div class="page-intro">
+        <div>
+          <h2 class="page-title">Progress &amp; transcript</h2>
+          <p class="page-sub">Track how the fine-tuned examiner scores your answers over time and jump straight back into missed concepts.</p>
+        </div>
+        <button class="btn btn-ghost danger-hover" id="resetSessionBtn">Reset session</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="mono-label">Questions</div>
+          <div class="kpi-val" id="kpiAnswered">0</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="mono-label">Mean score</div>
+          <div class="kpi-val" id="kpiMean">—</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="mono-label">Avg strictness delta</div>
+          <div class="kpi-val" id="kpiDelta">—</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="mono-label">Weak topics</div>
+          <div class="kpi-val" id="kpiWeak">0</div>
+        </div>
+      </div>
+
+      <div class="progress-two-col">
+        <div class="card">
+          <div class="card-head">
+            <span class="mono-label">Score over session</span>
+            <span class="mono-muted">0–10 rubric</span>
+          </div>
+          <div id="bigChartWrap" class="big-chart-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="mono-label">Weak topic frequency</span>
+            <span class="mono-muted">click to practice</span>
+          </div>
+          <div id="progressWeakWrap" class="weak-bars"></div>
+        </div>
+      </div>
+
+      <div class="card transcript-card">
+        <div class="card-head">
+          <span class="mono-label">Transcript</span>
+          <div class="filter-pills" id="transcriptFilters">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="bad">Needs work</button>
+            <button class="filter-pill" data-filter="warn">Partial</button>
+            <button class="filter-pill" data-filter="good">Strong</button>
+          </div>
+        </div>
+        <div id="transcriptList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CHEAT SHEET ==================== -->
+    <section class="tab-panel" id="panel-sheet" role="tabpanel">
+      <div class="page-intro no-print">
+        <div>
+          <h2 class="page-title">El Zatoona cheat sheet</h2>
+          <p class="page-sub">A clean, printable one-page recap built from every question you practiced this session.</p>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-secondary" id="downloadMdBtn">Download .md</button>
+          <button class="btn btn-primary" id="printSheetBtn">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="handout" id="cheatSheetPaper"></div>
+    </section>
+  </main>
+
+  <!-- Connection Modal (replaces the old sidebar completely!) -->
+  <div class="modal-backdrop hidden" id="connModal" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="connTitle">Backend connection</h3>
+          <p class="modal-sub">Switch between local preview and your live Kaggle T4 + ngrok server.</p>
+        </div>
+        <button class="icon-btn" id="closeConnBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mode-switch" id="modeSwitch">
+        <button class="mode-opt active" data-mode="preview">
+          <strong>Local preview</strong>
+          <span>Instant static TM4C123 samples</span>
+        </button>
+        <button class="mode-opt" data-mode="live">
+          <strong>Live Kaggle GPU</strong>
+          <span>FastAPI + ngrok + QLoRA</span>
+        </button>
+      </div>
+
+      <div id="liveFields" class="live-fields disabled">
+        <div class="field-group">
+          <label for="backendUrlInput" class="mono-label">ngrok public base URL</label>
+          <input type="text" id="backendUrlInput" placeholder="https://xxxx.ngrok-free.dev" />
+        </div>
+        <div class="field-group">
+          <label for="apiKeyInput" class="mono-label">Bearer API key</label>
+          <input type="password" id="apiKeyInput" value="el-zatoona-secret-key" />
+        </div>
+        <label class="inline-check">
+          <input type="checkbox" id="useAdapterToggle" checked />
+          <span>Enable fine-tuned QLoRA adapter on single-model evaluations</span>
+        </label>
+      </div>
+
+      <div class="modal-status" id="modalConnStatus">
+        <span class="status-dot preview" id="modalStatusDot"></span>
+        <span id="modalStatusText">Running in local preview mode</span>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-secondary hidden" id="testConnBtn" type="button">Test connection</button>
+        <button class="btn btn-primary" id="saveConnBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js?v=6"></script>
+</body>
+</html>
