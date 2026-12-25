@@ -1,10 +1,3 @@
-"""
-Defense Bench — Oral Project Defense Simulator (Streamlit Frontend)
-
-Connects to the FastAPI + ngrok backend on Kaggle (or runs in local preview mode
-with static TM4C123GH6PM sample evaluations when no GPU server is attached).
-"""
-
 import html
 import io
 import uuid
@@ -21,9 +14,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ==============================================================================
 # DESIGN SYSTEM & CSS (Warm paper editorial workbench — zero default bloat)
-# ==============================================================================
 st.markdown(
     """
 <style>
@@ -55,7 +46,6 @@ st.markdown(
   --mono: 'IBM Plex Mono', 'Consolas', monospace;
 }
 
-/* Global reset & typography (preserve Streamlit Material icon ligatures) */
 html, body, .stApp {
   font-family: var(--sans) !important;
   background-color: var(--bg) !important;
@@ -74,7 +64,6 @@ span[class*="material-symbols"] {
   white-space: nowrap !important;
 }
 
-/* Remove Streamlit default chrome (Deploy button, footer, decoration bar) */
 #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"],
 [data-testid="stStatusWidget"], .stAppDeployButton {
   display: none !important;
@@ -85,13 +74,11 @@ header[data-testid="stHeader"] {
   height: 2.2rem !important;
 }
 
-/* Keep main column disciplined and readable */
 .block-container {
   max-width: 1040px !important;
   padding: 1.5rem 2.25rem 3.5rem 2.25rem !important;
 }
 
-/* Sidebar styling */
 section[data-testid="stSidebar"] {
   background-color: var(--sidebar-bg) !important;
   border-right: 1px solid var(--border) !important;
@@ -109,7 +96,6 @@ section[data-testid="stSidebar"] .stCaption {
   color: var(--ink-muted) !important;
 }
 
-/* Form controls */
 input[type="text"], input[type="password"], textarea {
   font-family: var(--sans) !important;
   font-size: 0.86rem !important;
@@ -134,14 +120,12 @@ div[data-baseweb="select"] > div {
   font-size: 0.85rem !important;
 }
 
-/* Disabled inputs subtle */
 input:disabled {
   background: #EAEAE5 !important;
   color: var(--ink-muted) !important;
   border-color: var(--border) !important;
 }
 
-/* Buttons */
 .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
   font-family: var(--sans) !important;
   font-size: 0.83rem !important;
@@ -175,7 +159,6 @@ button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
   color: #FFFFFF !important;
 }
 
-/* File uploader crisp surface */
 [data-testid="stFileUploader"] section {
   background: var(--surface) !important;
   border: 1px dashed var(--border-strong) !important;
@@ -197,7 +180,6 @@ button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
   display: none !important;
 }
 
-/* Tabs — quiet underline bar */
 [data-baseweb="tab-list"] {
   gap: 1.5rem !important;
   border-bottom: 1px solid var(--border) !important;
@@ -227,7 +209,6 @@ button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
   display: none !important;
 }
 
-/* Expanders */
 div[data-testid="stExpander"] {
   border: 1px solid var(--border) !important;
   border-radius: 5px !important;
@@ -244,14 +225,12 @@ div[data-testid="stExpander"] summary:hover {
   color: var(--ink) !important;
 }
 
-/* Forms clean borderless wrapper */
 div[data-testid="stForm"] {
   border: none !important;
   padding: 0 !important;
   background: transparent !important;
 }
 
-/* Radio & checkboxes */
 [data-testid="stRadio"] > div {
   gap: 0.35rem !important;
 }
@@ -268,14 +247,12 @@ div[data-testid="stForm"] {
   margin-bottom: 0.15rem !important;
 }
 
-/* Dividers */
 hr {
   border: none !important;
   border-top: 1px solid var(--border) !important;
   margin: 0.9rem 0 !important;
 }
 
-/* Alerts muted */
 [data-testid="stAlert"] {
   font-size: 0.82rem !important;
   border-radius: 5px !important;
@@ -285,7 +262,6 @@ hr {
   padding: 0.55rem 0.8rem !important;
 }
 
-/* Custom components */
 .sb-brand {
   padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border);
@@ -336,7 +312,6 @@ hr {
 .dot-live { background: #15803D; }
 .dot-idle { background: #A1A1AA; }
 
-/* Page header */
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -373,7 +348,6 @@ hr {
   gap: 6px;
 }
 
-/* Status strip */
 .stat-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -414,7 +388,6 @@ hr {
   padding-top: 3px;
 }
 
-/* Subtle context notice */
 .notice-bar {
   font-size: 0.79rem;
   color: var(--warn-ink);
@@ -425,7 +398,6 @@ hr {
   margin-bottom: 1rem;
 }
 
-/* Question card */
 .q-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -474,7 +446,6 @@ hr {
   margin: 0;
 }
 
-/* Source code excerpt */
 .src-block {
   font-family: var(--mono);
   font-size: 0.76rem;
@@ -489,7 +460,6 @@ hr {
   margin: 0;
 }
 
-/* Evaluation card */
 .eval-header-row {
   display: flex;
   justify-content: space-between;
@@ -618,7 +588,6 @@ hr {
   border-top: 1px solid var(--border);
 }
 
-/* Empty state */
 .empty-panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -641,7 +610,6 @@ hr {
   line-height: 1.5;
 }
 
-/* Weak spots table */
 .weak-table {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -681,7 +649,6 @@ hr {
   font-variant-numeric: tabular-nums;
 }
 
-/* Study sheet (printable paper handout) */
 .paper-sheet {
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -780,11 +747,8 @@ hr {
     unsafe_allow_html=True,
 )
 
-
-# ==============================================================================
 # DATA & PREVIEW BANK (4 authentic TM4C123GH6PM oral-defense scenarios)
-# ==============================================================================
-SAMPLE_DOC_PATH = Path(__file__).resolve().parent.parent / "data" / "sample_embedded_project.md"
+SAMPLE_DOC_PATH = Path(__file__).resolve().parent.parent / "data" / "course_projects" / "01_EMB_Home_Appliances_Control.md"
 
 DIFFICULTY_LABELS = {
     "Lenient": "Chill",
@@ -883,17 +847,12 @@ PREVIEW_QUESTIONS = [
     },
 ]
 
-
-# ==============================================================================
 # API & UTILITY HELPERS
-# ==============================================================================
 def esc(val: object) -> str:
     return html.escape(str(val if val is not None else ""))
 
-
 def auth_headers(api_key: str) -> dict:
     return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-
 
 def extract_uploaded_text(uploaded_file) -> str:
     name = uploaded_file.name.lower()
@@ -907,7 +866,6 @@ def extract_uploaded_text(uploaded_file) -> str:
             return f"[PDF extraction error: {e}]"
     return raw.decode("utf-8", errors="ignore")
 
-
 def api_post(base_url: str, path: str, api_key: str, payload: dict, timeout: int = 120) -> dict:
     resp = requests.post(
         base_url.rstrip("/") + path,
@@ -918,12 +876,10 @@ def api_post(base_url: str, path: str, api_key: str, payload: dict, timeout: int
     resp.raise_for_status()
     return resp.json()
 
-
 def api_get(base_url: str, path: str, timeout: int = 15) -> dict:
     resp = requests.get(base_url.rstrip("/") + path, timeout=timeout)
     resp.raise_for_status()
     return resp.json()
-
 
 def score_tone(score: int) -> str:
     if score >= 8:
@@ -932,14 +888,12 @@ def score_tone(score: int) -> str:
         return "warn"
     return "bad"
 
-
 def format_citations(citations: Optional[List[dict]]) -> str:
     if not citations:
         return ""
     return ", ".join(
         f"{c['source']}:{c['start_line']}-{c['end_line']}" for c in citations
     )
-
 
 def build_eval_card_html(
     title: str,
@@ -987,7 +941,6 @@ def build_eval_card_html(
 </div>
 """
 
-
 def build_study_sheet_md(history: List[dict], weak_topics: Dict[str, int], avg_score) -> str:
     weak_sorted = sorted(weak_topics.items(), key=lambda x: x[1], reverse=True)
     lines = [
@@ -1010,7 +963,6 @@ def build_study_sheet_md(history: List[dict], weak_topics: Dict[str, int], avg_s
             "",
         ])
     return "\n".join(lines)
-
 
 def build_study_sheet_html(history: List[dict], weak_topics: Dict[str, int], avg_score, session_id: str) -> str:
     weak_sorted = sorted(weak_topics.items(), key=lambda x: x[1], reverse=True)
@@ -1047,10 +999,7 @@ def build_study_sheet_html(history: List[dict], weak_topics: Dict[str, int], avg
 </div>
 """
 
-
-# ==============================================================================
 # SESSION STATE
-# ==============================================================================
 defaults = {
     "session_id": str(uuid.uuid4())[:8],
     "current_q": None,
@@ -1070,10 +1019,7 @@ for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
-
-# ==============================================================================
 # SIDEBAR
-# ==============================================================================
 with st.sidebar:
     st.markdown(
         """
@@ -1229,10 +1175,7 @@ with st.sidebar:
         st.session_state.demo_idx = 0
         st.rerun()
 
-
-# ==============================================================================
 # MAIN WORKSPACE
-# ==============================================================================
 answered = len(st.session_state.history)
 avg_num = (
     round(sum(h["eval"]["score_out_of_10"] for h in st.session_state.history) / answered, 1)
@@ -1292,10 +1235,7 @@ if offline_mode:
 review_label = f"Review ({answered})" if answered else "Review"
 tab_practice, tab_review, tab_sheet = st.tabs(["Practice", review_label, "Study sheet"])
 
-
-# ------------------------------------------------------------------------------
 # TAB 1: PRACTICE
-# ------------------------------------------------------------------------------
 with tab_practice:
     col_hint, col_btn = st.columns([3.4, 1.1], vertical_alignment="bottom")
     with col_hint:
@@ -1549,10 +1489,7 @@ with tab_practice:
             unsafe_allow_html=True,
         )
 
-
-# ------------------------------------------------------------------------------
 # TAB 2: REVIEW & WEAK SPOTS
-# ------------------------------------------------------------------------------
 with tab_review:
     if not st.session_state.weak_topics and not st.session_state.history:
         st.markdown(
@@ -1607,10 +1544,7 @@ with tab_review:
                         unsafe_allow_html=True,
                     )
 
-
-# ------------------------------------------------------------------------------
 # TAB 3: STUDY SHEET
-# ------------------------------------------------------------------------------
 with tab_sheet:
     c_gen, c_dl, c_sp = st.columns([1.55, 1.35, 2.1])
     with c_gen:

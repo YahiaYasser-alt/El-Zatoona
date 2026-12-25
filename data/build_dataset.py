@@ -1,24 +1,3 @@
-"""
-Day 1 — Build TA Oral-Defense Training & Evaluation Dataset (JSONL)
-
-Creates:
-  - data/ta_train.jsonl  : High-signal examples formatted as chat messages
-                           (system + user -> assistant JSON string)
-  - data/ta_eval.jsonl   : Held-out test examples for side-by-side
-                           Base Model vs. Fine-Tuned TA AI evaluation.
-
-Every assistant output follows the exact PydanticOutputParser schema used by
-our Kaggle backend and Streamlit UI:
-  {
-    "score_out_of_10": int (0..10),
-    "verdict": "Strong" | "Partially Correct" | "Needs Work" | "Incorrect",
-    "missing_concept": str,
-    "ready_to_say_answer": str,
-    "follow_up_question": str,
-    "weak_topic": str
-  }
-"""
-
 import json
 import random
 from pathlib import Path
@@ -35,9 +14,7 @@ SYSTEM_PROMPT = (
     "ready_to_say_answer, follow_up_question, weak_topic."
 )
 
-# Each entry: (topic, difficulty, context, question, student_answer, label_dict)
 RAW_EXAMPLES = [
-    # --- TM4C123GH6PM / Embedded Systems: Home Appliances Control ---
     (
         "Relay Wiring (Parallel vs Series)",
         "Strict",
@@ -338,7 +315,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Polling vs Interrupts",
         },
     ),
-    # --- Core Embedded C & Microcontroller Fundamentals ---
     (
         "volatile Keyword",
         "Strict",
@@ -564,7 +540,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Inductive Kickback Protection",
         },
     ),
-    # --- General CS / Software Engineering / Algorithms (makes the TA AI versatile!) ---
     (
         "RAG vs Fine-Tuning",
         "Strict",
@@ -685,7 +660,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Concurrency & Deadlocks",
         },
     ),
-    # --- Extra nuance & edge-case answers (gives balanced score distribution) ---
     (
         "No Answer / I Don't Know",
         "Strict",
@@ -776,7 +750,6 @@ RAW_EXAMPLES = [
             "weak_topic": "ADC Pin Configuration",
         },
     ),
-    # --- Embedded Systems Labs (volatile -O2, GPIODATA masking, memory segments) ---
     (
         "EMB: volatile & -O2 Hoisting",
         "Final Boss",
@@ -822,7 +795,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Embedded Memory Segments",
         },
     ),
-    # --- Software Design Patterns (CSE336s: Campus Parking Management) ---
     (
         "SDP: Facade & Command with Controller",
         "Strict",
@@ -883,7 +855,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Simple Factory & Singleton",
         },
     ),
-    # --- Digital Image Processing (CSE472s: DFT, Histograms, Restoration, Morphology, Canny/Hough) ---
     (
         "DIP: 2D DFT DC Component & Padding",
         "Strict",
@@ -959,7 +930,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Canny & Hough Transform",
         },
     ),
-    # --- Software Project Management (SPM: Metrics, COCOMO II, Estimation, AOA/AON, Scrum) ---
     (
         "SPM: Function Points & DRE",
         "Strict",
@@ -1020,7 +990,6 @@ RAW_EXAMPLES = [
             "weak_topic": "Network Diagrams (AOA/AON)",
         },
     ),
-    # --- Design & Analysis of Algorithms (CSE431s: DominoTiling, D&C, Greedy/DP, MaxFlow) ---
     (
         "DAA: DominoTiling n=8 vs n=7",
         "Final Boss",
@@ -1083,7 +1052,6 @@ RAW_EXAMPLES = [
     ),
 ]
 
-
 def format_user_prompt(context: str, difficulty: str, question: str, student_answer: str) -> str:
     return (
         f"Difficulty: {difficulty} TA\n"
@@ -1092,7 +1060,6 @@ def format_user_prompt(context: str, difficulty: str, question: str, student_ans
         f"Student Answer: {student_answer}\n\n"
         "Grade the student strictly and return JSON only."
     )
-
 
 def to_chat_record(item: tuple) -> dict:
     topic, difficulty, context, question, student_answer, label = item
@@ -1109,9 +1076,7 @@ def to_chat_record(item: tuple) -> dict:
         ],
     }
 
-
 def make_difficulty_variant(item: tuple, new_diff: str) -> tuple:
-    """Create a mild prompt variation across TA difficulty tags while keeping labels accurate."""
     topic, _old_diff, context, question, student_answer, label = item
     new_label = dict(label)
     score = new_label["score_out_of_10"]
@@ -1125,7 +1090,6 @@ def make_difficulty_variant(item: tuple, new_diff: str) -> tuple:
             new_label["verdict"] = "Partially Correct"
     return (topic, new_diff, context, question, student_answer, new_label)
 
-
 def main():
     out_dir = Path(__file__).parent
     rng = random.Random(42)
@@ -1133,12 +1097,9 @@ def main():
     items = list(RAW_EXAMPLES)
     rng.shuffle(items)
 
-    # Hold out 8 clean core scenarios for honest Base vs. Fine-Tuned evaluation
     eval_items = items[:8]
     train_core = items[8:]
 
-    # Expand train set across difficulty modes (Chill / Strict / Final Boss)
-    # so the model learns how difficulty changes strictness slightly (~110 examples total).
     train_items = list(train_core)
     for it in train_core:
         orig_diff = it[1]
@@ -1160,7 +1121,6 @@ def main():
 
     print(f"Wrote {len(train_items)} training examples -> {train_path}")
     print(f"Wrote {len(eval_items)} held-out eval examples -> {eval_path}")
-
 
 if __name__ == "__main__":
     main()

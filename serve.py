@@ -1,11 +1,3 @@
-"""
-El Zatoona — Local Web Server, PDF Extractor & Kaggle API Proxy
-
-Serves the frontend in ./web on http://localhost:3000 with no-store cache headers,
-extracts text from uploaded PDFs via pypdf (when installed), and proxies /api/proxy
-requests to the Kaggle FastAPI + ngrok backend to eliminate CORS or ngrok warning issues.
-"""
-
 import base64
 import io
 import json
@@ -18,10 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = (ROOT / "web").resolve()
-SAMPLE_DOC = ROOT / "data" / "sample_embedded_project.md"
+SAMPLE_DOC = ROOT / "data" / "course_projects" / "01_EMB_Home_Appliances_Control.md"
 COURSE_DOCS_DIR = ROOT / "data" / "course_projects"
 PORT = 3000
-
 
 class ElZatoonaHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -31,7 +22,6 @@ class ElZatoonaHandler(SimpleHTTPRequestHandler):
         print(f"[El Zatoona] {args[0]}")
 
     def end_headers(self):
-        # Always serve fresh frontend assets during local dev / demos
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
         self.send_header("Pragma", "no-cache")
         super().end_headers()
@@ -85,7 +75,6 @@ class ElZatoonaHandler(SimpleHTTPRequestHandler):
             self.path = "/index.html"
             return super().do_GET()
 
-        # Strict path traversal guard
         candidate = (WEB_DIR / clean_path.lstrip("/")).resolve()
         try:
             candidate.relative_to(WEB_DIR)
@@ -177,7 +166,6 @@ class ElZatoonaHandler(SimpleHTTPRequestHandler):
 
         self._send_json(404, {"error": "Not found"})
 
-
 def main():
     mimetypes.add_type("application/javascript", ".js")
     mimetypes.add_type("text/css", ".css")
@@ -189,7 +177,6 @@ def main():
     except KeyboardInterrupt:
         print("\nStopped.")
         server.server_close()
-
 
 if __name__ == "__main__":
     main()

@@ -106,10 +106,6 @@ streamlit run app/app.py
 
 ![Kaggle T4 Base vs. Trained TA Results](docs/kaggle_comparison.png)
 
-* **Architecture & TA Study Sheet:** [El_Zatoona_Coach_Zatoona.pdf](El_Zatoona_Coach_Zatoona.pdf) (3-page plain-English overview & rapid-fire Q&A)
-* **Pitch Outline:** [PITCH_OUTLINE.md](PITCH_OUTLINE.md)
-* *Live comparison demo screenshot & short backup video will be added after running Day 2 on Kaggle GPU.*
-
 ---
 
 # 📈 Results

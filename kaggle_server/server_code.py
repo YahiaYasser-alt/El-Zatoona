@@ -1,15 +1,3 @@
-"""
-Day 3 — Kaggle Backend Server for TA Oral-Defense Simulator ("El Zatoona Coach")
-
-Features (all within TIPS Hindawi internship scope):
-  1. 4-bit Quantized LLM (BitsAndBytesConfig) on free Kaggle T4 GPU
-  2. Live Toggle: Normal AI (base) vs. Trained TA AI (QLoRA adapter from Day 2)
-  3. Hybrid RAG: Semantic Embeddings (MiniLM) + BM25 Keyword Search with citations
-  4. Session Memory: Tracks scores, history, and weak_topics across turns
-  5. Strict Pydantic Schema Validation for grading output
-  6. FastAPI + Bearer Auth + ngrok public tunnel (same pattern as Lab 4)
-"""
-
 import glob
 import json
 import os
@@ -30,22 +18,18 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-# ==============================================================================
 # 1. CONFIGURATION (Set these in Kaggle before running!)
-# ==============================================================================
 API_KEY = os.environ.get("TA_COACH_API_KEY", "el-zatoona-secret-key")
 NGROK_TOKEN = os.environ.get("NGROK_AUTHTOKEN", "YOUR_NGROK_AUTHTOKEN")
 BASE_MODEL_NAME = os.environ.get("BASE_MODEL_NAME", "unsloth/Qwen2.5-7B-Instruct-bnb-4bit")
 EMBED_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-# Auto-detect Day 2's saved LoRA adapter if attached to the Kaggle notebook
 def find_adapter_dir() -> Optional[str]:
     candidates = [
         "/kaggle/working/ta_lora_adapter",
         "./ta_lora_adapter",
     ]
     candidates.extend(glob.glob("/kaggle/input/**/ta_lora_adapter", recursive=True))
-    # Fallback: Kaggle sometimes renames/flattens output directories
     for cfg in glob.glob("/kaggle/input/**/adapter_config.json", recursive=True):
         candidates.append(os.path.dirname(cfg))
     for path in candidates:
@@ -53,27 +37,21 @@ def find_adapter_dir() -> Optional[str]:
             return path
     return None
 
-
-# ==============================================================================
 # 2. SCHEMAS (PydanticOutputParser contract)
-# ==============================================================================
 class FileDoc(BaseModel):
     filename: str
     content: str
-
 
 class IngestRequest(BaseModel):
     session_id: str = "default"
     files: List[FileDoc]
     clear_existing: bool = True
 
-
 class AskRequest(BaseModel):
     session_id: str = "default"
     difficulty: Literal["Chill", "Strict", "Final Boss"] = "Strict"
     topic_hint: Optional[str] = None
     use_trained_ta: bool = True
-
 
 class EvaluateRequest(BaseModel):
     session_id: str = "default"
@@ -83,7 +61,6 @@ class EvaluateRequest(BaseModel):
     context: Optional[str] = None
     use_trained_ta: bool = True
 
-
 class EvaluationResult(BaseModel):
     score_out_of_10: int = Field(..., ge=0, le=10)
     verdict: str
@@ -92,20 +69,14 @@ class EvaluationResult(BaseModel):
     follow_up_question: str
     weak_topic: str
 
-
 class ZatoonaRequest(BaseModel):
     session_id: str = "default"
-
 
 class ResetRequest(BaseModel):
     session_id: str = "default"
 
-
-# ==============================================================================
 # 3. HYBRID RAG STORE (Semantic Embeddings + BM25 Keyword Search)
-# ==============================================================================
 def chunk_text(filename: str, text: str, chunk_size: int = 750, overlap: int = 120) -> List[dict]:
-    """Splits a file into overlapping chunks preserving approximate line numbers."""
     text = text.replace("\r\n", "\n").strip()
     if not text:
         return []
@@ -125,7 +96,6 @@ def chunk_text(filename: str, text: str, chunk_size: int = 750, overlap: int = 1
                 "end_line": idx,
                 "text": "\n".join(cur_lines).strip(),
             })
-            # Overlap: keep last few lines
             overlap_lines = []
             ov_len = 0
             for ln in reversed(cur_lines):
@@ -145,7 +115,6 @@ def chunk_text(filename: str, text: str, chunk_size: int = 750, overlap: int = 1
             "text": "\n".join(cur_lines).strip(),
         })
     return chunks
-
 
 class HybridRAG:
     def __init__(self, embedder: SentenceTransformer):
@@ -185,7 +154,7 @@ class HybridRAG:
         bm_scores = self.bm25.get_scores(q_toks) if q_toks else np.zeros(len(self.chunks))
         bm_norm = bm_scores / (bm_scores.max() + 1e-6) if bm_scores.max() > 0 else bm_scores
 
-        # Hybrid fusion: 60% semantic + 40% exact keyword (great for register names like RCGCGPIO / 0x13!)
+        # 60% semantic + 40% keyword
         combined = 0.6 * sem_scores + 0.4 * bm_norm
         top_idx = np.argsort(combined)[::-1][:top_k]
         results = []
@@ -195,12 +164,7 @@ class HybridRAG:
             results.append(c)
         return results
 
-
-# ==============================================================================
-# 4. SESSION MEMORY
-# ==============================================================================
 SESSIONS: Dict[str, dict] = {}
-
 
 def get_session(session_id: str) -> dict:
     if session_id not in SESSIONS:
@@ -213,18 +177,14 @@ def get_session(session_id: str) -> dict:
         }
     return SESSIONS[session_id]
 
-
-# ==============================================================================
 # 5. LOAD MODELS (4-bit Quantized Base + Optional LoRA Adapter + Embedder)
-# ==============================================================================
 print("Loading embedding model:", EMBED_MODEL_NAME)
 embedder = SentenceTransformer(EMBED_MODEL_NAME)
 
 print("Loading 4-bit quantized base LLM:", BASE_MODEL_NAME)
 tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_NAME, use_fast=True)
 
-# Pre-quantized Unsloth bnb-4bit checkpoints already embed quantization_config;
-# passing another BitsAndBytesConfig can raise a ValueError in newer transformers.
+# skip extra bnb config for pre-quantized models
 if "bnb-4bit" in BASE_MODEL_NAME.lower():
     base_model = AutoModelForCausalLM.from_pretrained(
         BASE_MODEL_NAME,
@@ -261,9 +221,7 @@ else:
 model.eval()
 GEN_LOCK = threading.Lock()
 
-
 def generate_chat(messages: List[dict], use_trained_ta: bool = True, max_new_tokens: int = 320, temperature: float = 0.2) -> str:
-    """Thread-safe generation with live Normal AI vs. Trained TA AI toggle."""
     prompt_text = tokenizer.apply_chat_template(
         messages, tokenize=False, add_generation_prompt=True
     )
@@ -288,10 +246,6 @@ def generate_chat(messages: List[dict], use_trained_ta: bool = True, max_new_tok
     ).strip()
     return reply
 
-
-# ==============================================================================
-# 6. PROMPTS & JSON PARSER
-# ==============================================================================
 TA_SYSTEM_PROMPT = (
     "You are a sharp, fair, strict university Teaching Assistant running an "
     "oral project defense. You grade the student's answer strictly based on "
@@ -312,9 +266,7 @@ ASK_SYSTEM_PROMPT = (
     "questions. Return ONLY the question text (1-2 sentences, no preamble, no bullet list)."
 )
 
-
 def extract_json_dict(text: str) -> Optional[dict]:
-    """Robustly extract the first valid JSON object using JSONDecoder.raw_decode."""
     text = text.strip()
     try:
         obj = json.loads(text)
@@ -332,7 +284,6 @@ def extract_json_dict(text: str) -> Optional[dict]:
             except Exception:
                 continue
     return None
-
 
 def parse_eval_safely(raw_text: str) -> EvaluationResult:
     data = extract_json_dict(raw_text) or {}
@@ -355,10 +306,6 @@ def parse_eval_safely(raw_text: str) -> EvaluationResult:
         weak_topic=str(data.get("weak_topic") or "Project Fundamentals"),
     )
 
-
-# ==============================================================================
-# 7. FASTAPI APP & ENDPOINTS
-# ==============================================================================
 app = FastAPI(title="El Zatoona — TA Oral-Defense Simulator API")
 app.add_middleware(
     CORSMiddleware,
@@ -368,11 +315,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 def check_auth(authorization: Optional[str]):
     if authorization != f"Bearer {API_KEY}":
         raise HTTPException(status_code=401, detail="Unauthorized")
-
 
 @app.get("/health")
 def health():
@@ -383,7 +328,6 @@ def health():
         "adapter_dir": ADAPTER_DIR,
         "active_sessions": len(SESSIONS),
     }
-
 
 @app.post("/ingest")
 def ingest(req: IngestRequest, authorization: str = Header(None)):
@@ -398,7 +342,6 @@ def ingest(req: IngestRequest, authorization: str = Header(None)):
         "total_chunks": count,
     }
 
-
 @app.post("/ask")
 def ask(req: AskRequest, authorization: str = Header(None)):
     check_auth(authorization)
@@ -407,7 +350,6 @@ def ask(req: AskRequest, authorization: str = Header(None)):
     if not rag.chunks:
         raise HTTPException(status_code=400, detail="No project files uploaded yet. Call /ingest first.")
 
-    # Adaptive memory: prefer a weak topic if no explicit hint was given
     weak_sorted = sorted(sess["weak_topics"].items(), key=lambda kv: kv[1], reverse=True)
     target_topic = req.topic_hint or (weak_sorted[0][0] if weak_sorted and len(sess["history"]) % 2 == 1 else None)
 
@@ -450,7 +392,6 @@ def ask(req: AskRequest, authorization: str = Header(None)):
         "targeted_weak_topic": target_topic,
     }
 
-
 @app.post("/evaluate")
 def evaluate(req: EvaluateRequest, authorization: str = Header(None)):
     check_auth(authorization)
@@ -487,7 +428,6 @@ def evaluate(req: EvaluateRequest, authorization: str = Header(None)):
     )
     parsed = parse_eval_safely(raw_reply)
 
-    # Update session memory only for Trained TA mode (keeps comparison clean!)
     if req.use_trained_ta:
         sess["history"].append({
             "question": req.question,
@@ -510,7 +450,6 @@ def evaluate(req: EvaluateRequest, authorization: str = Header(None)):
         ) if sess["history"] else None,
         "raw_reply": raw_reply,
     }
-
 
 @app.post("/zatoona")
 def zatoona(req: ZatoonaRequest, authorization: str = Header(None)):
@@ -556,14 +495,12 @@ def zatoona(req: ZatoonaRequest, authorization: str = Header(None)):
         "questions_answered": len(sess["history"]),
     }
 
-
 @app.post("/reset")
 def reset(req: ResetRequest, authorization: str = Header(None)):
     check_auth(authorization)
     if req.session_id in SESSIONS:
         del SESSIONS[req.session_id]
     return {"status": "reset", "session_id": req.session_id}
-
 
 def start_server(port: int = 8000):
     global _SERVER_STARTED
@@ -596,7 +533,5 @@ def start_server(port: int = 8000):
     threading.Thread(target=_run, daemon=True).start()
     _SERVER_STARTED = True
 
-
-# Only auto-start when executed directly as a standalone .py script (NOT inside Jupyter/Kaggle cells)
 if __name__ == "__main__" and "get_ipython" not in globals():
     start_server(8000)

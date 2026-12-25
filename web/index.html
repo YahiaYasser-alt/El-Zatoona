@@ -10,11 +10,8 @@
   <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
-  <!-- Subtle ambient atmosphere -->
-  <div class="bg-wash" aria-hidden="true"></div>
-
-  <!-- Sticky frosted top navbar (NO sidebar!) -->
-  <header class="topbar">
+<div class="bg-wash" aria-hidden="true"></div>
+<header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#practice" data-tab-link="practice" aria-label="El Zatoona home">
         <span class="brand-mark" aria-hidden="true">
@@ -66,13 +63,10 @@
   </header>
 
   <main class="shell">
-    <!-- ==================== TAB 1: PRACTICE ==================== -->
-    <section class="tab-panel active" id="panel-practice" role="tabpanel">
+<section class="tab-panel active" id="panel-practice" role="tabpanel">
       <div class="practice-layout">
-        <!-- Main Stage -->
-        <div class="stage-main">
-          <!-- Compact inline control bar -->
-          <div class="control-bar">
+<div class="stage-main">
+<div class="control-bar">
             <div class="segmented" id="moodControl" role="group" aria-label="Examiner strictness">
               <button class="seg-btn" data-mood="Chill">Lenient</button>
               <button class="seg-btn active" data-mood="Strict">Strict</button>
@@ -99,9 +93,7 @@
               <kbd class="kbd-inline">N</kbd>
             </button>
           </div>
-
-          <!-- Active Question Surface -->
-          <div class="card question-card" id="questionCard">
+<div class="card question-card" id="questionCard">
             <div class="q-top">
               <div class="q-pills">
                 <span class="q-num" id="qNumBadge">Q01</span>
@@ -127,9 +119,7 @@
               <pre class="code-excerpt" id="qSourceCode"></pre>
             </div>
           </div>
-
-          <!-- Answer Composer -->
-          <div class="card composer-card">
+<div class="card composer-card">
             <div class="composer-head">
               <label for="answerInput" class="mono-label">Your spoken answer</label>
               <button class="link-btn" id="fillSampleBtn" type="button">Try weak sample answer</button>
@@ -146,9 +136,7 @@
               </div>
             </div>
           </div>
-
-          <!-- Evaluation Results -->
-          <div id="evalSection" class="eval-section hidden">
+<div id="evalSection" class="eval-section hidden">
             <div class="eval-bar">
               <span class="section-eyebrow" id="evalSectionTitle">Evaluation</span>
               <span class="delta-pill hidden" id="evalDeltaPill"></span>
@@ -156,9 +144,7 @@
             <div class="eval-grid" id="evalGrid"></div>
           </div>
         </div>
-
-        <!-- Compact Live Session Rail (NOT navigation — pure live telemetry) -->
-        <aside class="stage-rail">
+<aside class="stage-rail">
           <div class="card rail-card">
             <div class="rail-head">
               <span class="mono-label">Session pulse</span>
@@ -206,9 +192,7 @@
         </aside>
       </div>
     </section>
-
-    <!-- ==================== TAB 2: FILES ==================== -->
-    <section class="tab-panel" id="panel-files" role="tabpanel">
+<section class="tab-panel" id="panel-files" role="tabpanel">
       <div class="page-intro">
         <div>
           <h2 class="page-title">Project files</h2>
@@ -245,9 +229,7 @@
 
       <div class="files-grid" id="filesList"></div>
     </section>
-
-    <!-- ==================== TAB 3: PROGRESS ==================== -->
-    <section class="tab-panel" id="panel-progress" role="tabpanel">
+<section class="tab-panel" id="panel-progress" role="tabpanel">
       <div class="page-intro">
         <div>
           <h2 class="page-title">Progress &amp; transcript</h2>
@@ -305,9 +287,7 @@
         <div id="transcriptList"></div>
       </div>
     </section>
-
-    <!-- ==================== TAB 4: CHEAT SHEET ==================== -->
-    <section class="tab-panel" id="panel-sheet" role="tabpanel">
+<section class="tab-panel" id="panel-sheet" role="tabpanel">
       <div class="page-intro no-print">
         <div>
           <h2 class="page-title">El Zatoona cheat sheet</h2>
@@ -322,9 +302,7 @@
       <div class="handout" id="cheatSheetPaper"></div>
     </section>
   </main>
-
-  <!-- Connection Modal (replaces the old sidebar completely!) -->
-  <div class="modal-backdrop hidden" id="connModal" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+<div class="modal-backdrop hidden" id="connModal" role="dialog" aria-modal="true" aria-labelledby="connTitle">
     <div class="modal-card">
       <div class="modal-head">
         <div>
@@ -375,9 +353,7 @@
       </div>
     </div>
   </div>
-
-  <!-- Toast stack -->
-  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script src="/app.js?v=7"></script>
 </body>

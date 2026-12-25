@@ -1,8 +1,3 @@
-/* ============================================================================
-   El Zatoona — Oral Defense Studio (Frontend State & Interactions)
-   Zero build step, zero frameworks, pure handcrafted DOM + SVG animations.
-   ============================================================================ */
-
 (() => {
   "use strict";
 
@@ -19,9 +14,7 @@
 
   const uid = () => Math.random().toString(16).slice(2, 10);
 
-  // -------------------- Preview Scenario Bank (TM4C123GH6PM) --------------------
   const PREVIEW_BANK = [
-    // --- EMB: Embedded Systems (CSE411s — TM4C123GH6PM) ---
     {
       course: "EMB",
       question:
@@ -149,7 +142,6 @@
         weak_topic: "Non-Blocking Timing",
       },
     },
-    // --- SDP: Software Design Patterns (CSE336s — Campus Parking Management) ---
     {
       course: "SDP",
       question:
@@ -231,7 +223,6 @@
         weak_topic: "Observer Pattern Mechanics",
       },
     },
-    // --- DIP: Digital Image Processing (CSE472s) ---
     {
       course: "DIP",
       question:
@@ -313,7 +304,6 @@
         weak_topic: "Morphological Image Processing",
       },
     },
-    // --- SPM: Software Project Management ---
     {
       course: "SPM",
       question:
@@ -395,7 +385,6 @@
         weak_topic: "Network Diagrams (AOA/AON)",
       },
     },
-    // --- DAA: Design & Analysis of Algorithms (CSE431s — DominoTiling & Labs) ---
     {
       course: "DAA",
       question:
@@ -479,7 +468,6 @@
     },
   ];
 
-  // -------------------- App State --------------------
   const state = {
     sessionId: uid(),
     activeTab: "practice",
@@ -502,7 +490,6 @@
     sourceOpen: false,
   };
 
-  // -------------------- Theme --------------------
   const savedTheme = localStorage.getItem("ez_theme") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
 
@@ -513,7 +500,6 @@
     localStorage.setItem("ez_theme", next);
   });
 
-  // -------------------- Toasts --------------------
   function toast(msg) {
     const el = document.createElement("div");
     el.className = "toast";
@@ -527,7 +513,6 @@
     }, 2400);
   }
 
-  // -------------------- Sliding Tab Indicator --------------------
   function updateTabIndicator() {
     const nav = $("#tabNav");
     const active = nav.querySelector(".tab-btn.active");
@@ -560,7 +545,6 @@
   );
   window.addEventListener("resize", updateTabIndicator);
 
-  // -------------------- Proxy API Helpers --------------------
   async function callBackend(endpoint, method = "POST", payload = null) {
     const res = await fetch("/api/proxy", {
       method: "POST",
@@ -578,7 +562,6 @@
     return data;
   }
 
-  // -------------------- Helpers --------------------
   const toneOf = (score) => (score >= 8 ? "good" : score >= 5 ? "warn" : "bad");
   const moodLabel = (m) => (m === "Chill" ? "Lenient" : m === "Final Boss" ? "Panel" : "Strict");
 
@@ -608,7 +591,6 @@
     pBadge.classList.toggle("hidden", state.history.length === 0);
   }
 
-  // -------------------- Connection Modal --------------------
   const openModal = () => $("#connModal").classList.remove("hidden");
   const closeModal = () => $("#connModal").classList.add("hidden");
 
@@ -673,7 +655,6 @@
         state.files.forEach((f) => (f.indexed = true));
       } else if (prev === "preview") {
         if (state.connStatus === "preview") state.connStatus = "idle";
-        // Mark preview-staged files as needing upload to Kaggle
         state.files.forEach((f) => (f.indexed = false));
       }
       syncConnUI();
@@ -695,7 +676,6 @@
       state.adapterLoaded = Boolean(info.adapter_loaded);
       syncConnUI();
       toast("Connected to Kaggle endpoint");
-      // Auto-sync any staged files so Live mode works immediately
       if (state.files.some((f) => !f.indexed)) {
         await ingestCurrentFiles();
       }
@@ -708,7 +688,6 @@
     }
   });
 
-  // -------------------- Mood & Compare Controls --------------------
   $$("#moodControl .seg-btn").forEach((btn) =>
     btn.addEventListener("click", () => {
       state.mood = btn.dataset.mood;
@@ -720,13 +699,11 @@
     state.compare = e.target.checked;
   });
 
-  // -------------------- Source Drawer --------------------
   $("#toggleSourceBtn").addEventListener("click", () => {
     state.sourceOpen = !state.sourceOpen;
     $("#sourceDrawer").classList.toggle("open", state.sourceOpen);
   });
 
-  // -------------------- Question Loading --------------------
   function renderCurrentQuestion() {
     const q = state.currentQ;
     if (!q) return;
@@ -752,7 +729,6 @@
     $("#qSourceCode").textContent = q.context || "";
     $("#sourceDrawer").classList.toggle("open", state.sourceOpen);
 
-    // Subtle pop animation on new question
     const card = $("#questionCard");
     card.style.animation = "none";
     void card.offsetWidth;
@@ -818,7 +794,6 @@
           use_trained_ta: state.useAdapter,
         });
       } catch (firstErr) {
-        // Auto-ingest local files once if Kaggle session has none indexed yet
         if (String(firstErr.message).toLowerCase().includes("no project files") && state.files.length) {
           toast("Syncing project files to Kaggle...");
           await ingestCurrentFiles();
@@ -845,7 +820,6 @@
 
   $("#askBtn").addEventListener("click", () => askNextQuestion());
 
-  // -------------------- Composer --------------------
   function updateWordCount() {
     const txt = $("#answerInput").value.trim();
     const n = txt ? txt.split(/\s+/).length : 0;
@@ -866,7 +840,6 @@
     $("#answerInput").focus();
   });
 
-  // -------------------- Evaluation Rendering (Animated Score Ring!) --------------------
   function renderEvalCard(title, subtitle, ev, { featured = false, cardId = "c" } = {}) {
     const score = Math.max(0, Math.min(10, parseInt(ev.score_out_of_10, 10) || 0));
     const tone = toneOf(score);
@@ -988,7 +961,6 @@
       );
     }
 
-    // Bind copy & follow-up actions
     grid.querySelectorAll("[data-copy]").forEach((btn) =>
       btn.addEventListener("click", () => {
         navigator.clipboard?.writeText(btn.dataset.copy).catch(() => {});
@@ -1037,8 +1009,7 @@
     animateScoreRings();
   }
 
-  // Smart rule-based evaluator for Local Preview mode (so "I don't know" -> 0/10,
-  // strong technical answers -> 8-10/10, and vague answers show Base vs. TA contrast).
+  // local preview fallback scorer
   function evaluatePreview(q, answer) {
     const clean = answer.toLowerCase().trim();
     const words = clean.split(/\s+/).filter(Boolean);
@@ -1098,7 +1069,6 @@
       return { base: strongBase, trained: strongTrained, note: "preview_strong" };
     }
 
-    // Partial / vague attempt — shows how Base tends to over-score vs. QLoRA TA
     return { base: q.base, trained: q.trained, note: "preview_partial" };
   }
 
@@ -1126,7 +1096,6 @@
 
     try {
       if (state.mode === "preview") {
-        // Brief realistic beat so the transition feels crisp
         await new Promise((r) => setTimeout(r, 320));
         const res = evaluatePreview(state.currentQ, ans);
         const b = res.base;
@@ -1238,7 +1207,6 @@
 
   $("#submitBtn").addEventListener("click", submitAnswer);
 
-  // -------------------- Sparkline SVG Builder --------------------
   function buildSparklineSVG(scores, w = 240, h = 60, pad = 10, detailed = false) {
     if (!scores.length) {
       return `<line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.5" />`;
@@ -1286,7 +1254,6 @@
     `;
   }
 
-  // -------------------- Right Telemetry Rail --------------------
   function renderRail() {
     $("#railSessionId").textContent = state.sessionId;
     $("#railAnswered").textContent = String(state.history.length);
@@ -1331,7 +1298,6 @@
     }
   }
 
-  // -------------------- Files Tab --------------------
   function renderFiles() {
     const syncBtn = $("#syncKaggleBtn");
     if (syncBtn) syncBtn.classList.toggle("hidden", state.mode !== "live" || !state.files.length);
@@ -1449,7 +1415,6 @@
 
   $("#syncKaggleBtn").addEventListener("click", () => ingestCurrentFiles());
 
-  // Course sample bank switcher (Files tab)
   $$("#presetPills .preset-pill").forEach((btn) =>
     btn.addEventListener("click", () => {
       state.activeCourse = btn.dataset.course;
@@ -1507,7 +1472,6 @@
         if (!silent) toast(`Loaded all ${state.files.length} course files`);
         return;
       }
-      // Fallback to single sample
       const sres = await fetch("/api/sample");
       const sdata = await sres.json();
       if (!sdata.content) return;
@@ -1517,12 +1481,10 @@
       if (state.activeTab === "files") renderFiles();
       if (!silent) toast("Loaded CSE411s TM4C123 demo project");
     } catch {
-      // Fallback silently if opened directly
     }
   }
   $("#loadSampleBtn").addEventListener("click", () => loadAllCourseDocs(false));
 
-  // -------------------- Progress Tab --------------------
   function renderProgress() {
     $("#kpiAnswered").textContent = String(state.history.length);
     const avg = avgScore();
@@ -1642,7 +1604,6 @@
     toast("Session reset");
   });
 
-  // -------------------- Cheat Sheet Tab --------------------
   function buildMarkdownSheet() {
     const avg = avgScore();
     const weakEntries = Object.entries(state.weakTopics).sort((a, b) => b[1] - a[1]);
@@ -1726,7 +1687,6 @@
     toast("Downloaded cheat sheet (.md)");
   });
 
-  // -------------------- Keyboard Shortcuts --------------------
   document.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
     const typing = tag === "INPUT" || tag === "TEXTAREA";
@@ -1752,7 +1712,6 @@
     }
   });
 
-  // -------------------- Boot --------------------
   state.currentQ = PREVIEW_BANK[0];
   state.demoIdx = 1;
   syncConnUI();
