@@ -711,7 +711,9 @@
     $("#qNumBadge").textContent = `Q${String(idx).padStart(2, "0")}`;
     const cBadge = $("#qCourseBadge");
     if (cBadge) {
-      cBadge.textContent = q.course || (state.activeCourse === "ALL" ? "LIVE" : state.activeCourse);
+      const src = (q.citations && q.citations[0] && q.citations[0].source) || "";
+      const fromSrc = (src.match(/(?:^|[_-])(EMB|SDP|DIP|SPM|DAA)(?:[_.\-]|$)/i) || [])[1];
+      cBadge.textContent = q.course || (fromSrc ? fromSrc.toUpperCase() : "LIVE");
     }
     $("#qMoodBadge").textContent = moodLabel(state.mood);
 
@@ -777,6 +779,15 @@
       return;
     }
 
+    const courseHints = {
+      EMB: "TM4C123 Home Appliances Control relay UART ADC SysTick",
+      SDP: "Campus Parking Management Facade Command State Strategy Observer MVC",
+      DIP: "Digital Image Processing Assignment histogram equalization filter",
+      SPM: "Smart Tourism Platform SPM COCOMO WBS MS Project schedule",
+      DAA: "Design Analysis Algorithms Domino Tiling Coin Removal complexity",
+    };
+    const effectiveHint = hint || (state.activeCourse !== "ALL" ? courseHints[state.activeCourse] || null : null);
+
     $("#askBtn").disabled = true;
     let askSecs = 0;
     $("#askBtn .btn-label").textContent = "Thinking... 0s";
@@ -790,7 +801,7 @@
         res = await callBackend("/ask", "POST", {
           session_id: state.sessionId,
           difficulty: state.mood,
-          topic_hint: hint || null,
+          topic_hint: effectiveHint,
           use_trained_ta: state.useAdapter,
         });
       } catch (firstErr) {
@@ -800,7 +811,7 @@
           res = await callBackend("/ask", "POST", {
             session_id: state.sessionId,
             difficulty: state.mood,
-            topic_hint: hint || null,
+            topic_hint: effectiveHint,
             use_trained_ta: state.useAdapter,
           });
         } else {
