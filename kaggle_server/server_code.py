@@ -254,7 +254,8 @@ TA_SYSTEM_PROMPT = (
     "or writes nonsense, ALWAYS score 0/10. Call out missing magic numbers, "
     "hardware trade-offs, "
     "or edge cases clearly, and give a concise ready-to-say answer the student "
-    "can repeat out loud. Respond ONLY with a valid JSON object matching the "
+    "can repeat out loud. Keep every JSON field concise (1-2 short sentences). "
+    "Respond ONLY with a valid JSON object matching the "
     "required schema: score_out_of_10, verdict, missing_concept, "
     "ready_to_say_answer, follow_up_question, weak_topic."
 )
@@ -378,7 +379,7 @@ def ask(req: AskRequest, authorization: str = Header(None)):
             {"role": "user", "content": user_prompt},
         ],
         use_trained_ta=req.use_trained_ta,
-        max_new_tokens=110,
+        max_new_tokens=70,
         temperature=0.5,
     )
     sess["asked_questions"].append(question)
@@ -423,7 +424,7 @@ def evaluate(req: EvaluateRequest, authorization: str = Header(None)):
             {"role": "user", "content": user_prompt},
         ],
         use_trained_ta=req.use_trained_ta,
-        max_new_tokens=220,
+        max_new_tokens=190,
         temperature=0.0,
     )
     parsed = parse_eval_safely(raw_reply)

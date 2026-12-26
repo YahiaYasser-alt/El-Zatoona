@@ -891,7 +891,7 @@
         </div>
         <div class="eval-body-row say-row">
           <div class="row-head">
-            <span class="mono-label">Say this instead</span>
+            <span class="mono-label">Strong spoken answer</span>
             <button class="mini-action" data-copy="${esc(ev.ready_to_say_answer)}">Copy</button>
           </div>
           <p class="row-text">${esc(ev.ready_to_say_answer)}</p>
@@ -1571,7 +1571,7 @@
             <div class="transcript-detail">
               <div class="td-box"><div class="mono-label" style="margin-bottom:4px;">Your answer</div>${esc(h.answer)}</div>
               <div class="td-box"><div class="mono-label" style="margin-bottom:4px;">Missed</div>${esc(h.eval.missing_concept)}</div>
-              <div class="td-box"><div class="mono-label" style="margin-bottom:4px;">Say instead</div>${esc(h.eval.ready_to_say_answer)}</div>
+              <div class="td-box"><div class="mono-label" style="margin-bottom:4px;">Strong answer</div>${esc(h.eval.ready_to_say_answer)}</div>
             </div>
           </div>
         `;
